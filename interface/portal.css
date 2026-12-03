@@ -3,7 +3,9 @@
     --text-color: #f8fafc;
     --card-bg-parachess: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
     --card-bg-disconnect: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    --card-bg-memory: linear-gradient(135deg, #059669 0%, #064e3b 100%);
     --hover-glow: rgba(59, 130, 246, 0.5);
+    --hover-glow-memory: rgba(16, 185, 129, 0.45);
     --focus-ring: #60a5fa;
 }
 
@@ -133,7 +135,9 @@ body {
     display: flex;
     gap: 2rem;
     justify-content: center;
-    flex-wrap: wrap;
+    align-items: center;
+    flex-wrap: nowrap;
+    width: 100%;
     padding: 1rem;
     animation: fadeInUp 0.8s ease-out;
 }
@@ -176,6 +180,17 @@ body {
 
 .game-card.disconnect:hover {
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px var(--hover-glow);
+}
+
+.game-card.memory {
+    background: var(--card-bg-memory);
+    border: 1px solid rgba(233, 196, 106, 0.28);
+    cursor: default;
+}
+
+.game-card.memory:hover {
+    border-color: rgba(233, 196, 106, 0.55);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px var(--hover-glow-memory);
 }
 
 .game-icon {
@@ -274,6 +289,49 @@ body {
 .mini-connect-board > div.yellow-chip {
     background: #e9c46a;
     box-shadow: inset 0 -2px 4px rgba(0,0,0,0.2), 0 2px 4px rgba(255,255,255,0.3);
+}
+
+/* Memory Mini Board */
+.mini-memory-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    width: 120px;
+    height: 84px;
+    background: rgba(2, 44, 34, 0.55);
+    border: 1px solid rgba(233, 196, 106, 0.25);
+    border-radius: 10px;
+    padding: 6px;
+    gap: 6px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.mini-memory-board > div {
+    border-radius: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 700;
+}
+
+.mini-memory-board > div.card-back {
+    background: linear-gradient(135deg, #065f46 0%, #022c22 100%);
+    border: 1.5px solid rgba(233, 196, 106, 0.45);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.mini-memory-board > div.card-back::after {
+    content: '◆';
+    font-size: 0.7rem;
+    color: rgba(233, 196, 106, 0.6);
+}
+
+.mini-memory-board > div.card-front {
+    background: linear-gradient(135deg, #fff8f3 0%, #fef3c7 100%);
+    border: 1.5px solid #e9c46a;
+    color: #d97706;
+    font-size: 1.2rem;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
 }
 
 /* Animations */
@@ -458,6 +516,17 @@ body.vocal-active .voice-footer-link .footer-text::after {
 }
 
 
+@media (max-width: 1060px) and (min-width: 801px) {
+    .cards-container {
+        gap: 1.25rem;
+    }
+
+    .game-card {
+        width: clamp(210px, 27vw, 300px);
+        height: clamp(210px, 27vw, 300px);
+    }
+}
+
 @media (max-width: 800px) {
     #toggle-facial-button,
     #toggle-vocal-button,
@@ -530,15 +599,30 @@ body.vocal-active .voice-footer-link .footer-text::after {
     }
 
     .mini-chess-board,
-    .mini-connect-board {
-        width: 90px;
+    .mini-connect-board,
+    .mini-memory-board {
+        width: 80px;
+        max-width: 100%;
     }
 
     .mini-chess-board {
-        height: 90px;
+        height: 80px;
     }
     .mini-connect-board {
-        height: 72px;
+        height: 64px;
+    }
+    .mini-memory-board {
+        height: 56px;
+        padding: 4px;
+        gap: 4px;
+    }
+
+    .mini-memory-board > div.card-front {
+        font-size: 0.9rem;
+    }
+
+    .mini-memory-board > div.card-back::after {
+        font-size: 0.55rem;
     }
 
     .mini-chess-board > div {
