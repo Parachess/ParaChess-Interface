@@ -149,9 +149,9 @@ function goBackForward(command) {
 /*******************/
 (function gamesBlock() {
     if (VOICE_PAGE !== 'games') return;
- 
+
     const game = new URLSearchParams(location.search).get('g');
- 
+
     function dest() {
         return {
             regles: game ? `/regles/?g=${game}&from=${encodeURIComponent(location.pathname + location.search)}` : null,
@@ -159,9 +159,9 @@ function goBackForward(command) {
             disconnect4: game === 'disconnect4' ? null : '/jeux/?g=disconnect4'
         };
     }
- 
+
     function go(url) { if (url) window.open(url, '_self'); }
- 
+
     function setFacialDetection(active) {
         if (active && typeof window.activateFacialDetection === 'function') {
             window.activateFacialDetection();
@@ -169,10 +169,10 @@ function goBackForward(command) {
             window.deactivateFacialDetection();
         }
     }
- 
+
     let vocalMode = true;
-    let vocalStream = null;
- 
+    let recStarted = false;
+
     window.socket = window.socket || io();
     window.socket.on('voice-command', command => {
         if (command === 'micro-on') { if (!vocalMode) toggleVocalMode(); return; }
@@ -215,7 +215,7 @@ function goBackForward(command) {
             }
         }
     });
- 
+
     function toggleVocalMode() {
         const image = document.getElementById('toggle-vocal-button-image');
         const button = document.getElementById('toggle-vocal-button');
@@ -224,28 +224,22 @@ function goBackForward(command) {
             setPref('mic', 'off');
             if (button) button.classList.remove('vocal-active');
             document.body.classList.remove('vocal-active');
-            if (image) {
-                image.src = '/public/assets/mic-off.svg';
-                image.alt = '🔇';
-            }
+            if (image) { image.src = '/public/assets/mic-off.svg'; image.alt = '🔇'; }
         } else {
             vocalMode = true;
             setPref('mic', 'on');
-            if (image) {
-                image.src = '/public/assets/mic-on.svg';
-                image.alt = '🎙️';
-            }
+            if (image) { image.src = '/public/assets/mic-on.svg'; image.alt = '🎙️'; }
             if (button) button.classList.add('vocal-active');
             document.body.classList.add('vocal-active');
-            if (!vocalStream) startVoiceMenu();
+            if (!recStarted) startRec();
         }
     }
-    window.toggleVocalMode = window.toggleVocalMode || toggleVocalMode;
- 
-    async function startVoiceMenu() {
+    window.toggleVocalMode = toggleVocalMode;
+
+    async function startRec() {
+        recStarted = true;
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            vocalStream = stream;
             document.body.classList.add('vocal-active');
             const audioCtx = new AudioContext({ sampleRate: 16000 });
             const source = audioCtx.createMediaStreamSource(stream);
@@ -262,14 +256,14 @@ function goBackForward(command) {
                 window.socket.emit('audio', pcm16.buffer);
             };
         } catch (e) {
-            console.warn("Micro indisponible pour la commande vocale du menu.");
+            console.warn("Micro indisponible pour la commande vocale.");
             vocalMode = false;
-            document.getElementById("toggle-vocal-button")?.classList.add("hidden");
+            document.getElementById('toggle-vocal-button')?.classList.add('hidden');
             document.body.classList.remove('vocal-active');
         }
     }
- 
-    if (micWasOff) toggleVocalMode(); else startVoiceMenu();
+
+    if (micWasOff) toggleVocalMode(); else startRec();
 })();
 
 /******************************/
