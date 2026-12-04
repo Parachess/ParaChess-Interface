@@ -10,6 +10,7 @@ import { Server } from 'socket.io';
 import { VoicePool } from './worker-pool.js';
 import parachessNamespace from './namespaces/parachess.js';
 import disconnect4Namespace from './namespaces/disconnect4.js';
+import memory from './routes/memory.js';
 
 const app = express();
 app.set('trust proxy', true);
@@ -54,6 +55,7 @@ voicePool.on('voice-command', (socketId, command) => {
 
 app.use('/api', api());
 app.use('/parachess', parachess());
+app.use('/memory', memory());
 app.use('/disconnect4', disconnect4());
 app.use('/jeux', games());
 app.use('/a-propos', (req, res) => {res.sendFile(path.join(process.cwd(), '/interface/about-us/about-us.html'));});
