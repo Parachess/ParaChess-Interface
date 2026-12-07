@@ -3,9 +3,9 @@
     --text-color: #f8fafc;
     --card-bg-parachess: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
     --card-bg-disconnect: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-    --card-bg-memory: linear-gradient(135deg, #059669 0%, #064e3b 100%);
+    --card-bg-memory: linear-gradient(135deg, #047857 0%, #0f766e 45%, #064e3b 100%);
     --hover-glow: rgba(59, 130, 246, 0.5);
-    --hover-glow-memory: rgba(16, 185, 129, 0.45);
+    --hover-glow-memory: rgba(252, 177, 49, 0.45);
     --focus-ring: #60a5fa;
 }
 
@@ -184,8 +184,7 @@ body {
 
 .game-card.memory {
     background: var(--card-bg-memory);
-    border: 1px solid rgba(233, 196, 106, 0.28);
-    cursor: default;
+    border: 1px solid rgba(233, 196, 106, 0.42);
 }
 
 .game-card.memory:hover {
@@ -208,14 +207,6 @@ body {
     font-size: 1.8rem;
     font-weight: 700;
     margin-bottom: 0.5rem;
-    z-index: 2;
-}
-
-.game-desc {
-    font-size: 1rem;
-    opacity: 0.8;
-    text-align: center;
-    padding: 0 1.5rem;
     z-index: 2;
 }
 
@@ -315,22 +306,23 @@ body {
 }
 
 .mini-memory-board > div.card-back {
-    background: linear-gradient(135deg, #065f46 0%, #022c22 100%);
-    border: 1.5px solid rgba(233, 196, 106, 0.45);
+    background: linear-gradient(135deg, #0f766e 0%, #0f172a 100%);
+    border: 1.5px solid rgba(233, 196, 106, 0.55);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
 }
 
 .mini-memory-board > div.card-back::after {
-    content: '◆';
-    font-size: 0.7rem;
-    color: rgba(233, 196, 106, 0.6);
+    content: '✦';
+    font-size: 0.75rem;
+    color: #e9c46a;
 }
 
 .mini-memory-board > div.card-front {
-    background: linear-gradient(135deg, #fff8f3 0%, #fef3c7 100%);
-    border: 1.5px solid #e9c46a;
-    color: #d97706;
-    font-size: 1.2rem;
+    background: linear-gradient(135deg, #fffbeb 0%, #fde68a 100%);
+    border: 1.5px solid #f59e0b;
+    color: #b45309;
+    font-size: 1.15rem;
+    line-height: 1;
     box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
 }
 
@@ -637,11 +629,6 @@ body.vocal-active .voice-footer-link .footer-text::after {
     .game-title {
         font-size: 1.15rem;
         margin-bottom: 0.25rem;
-    }
-
-    .game-desc {
-        font-size: 0.75rem;
-        padding: 0 0.25rem;
     }
 
     .voice-command-hint {
