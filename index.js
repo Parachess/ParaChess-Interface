@@ -56,6 +56,7 @@ app.use('/api', api());
 app.use('/parachess', parachess());
 app.use('/disconnect4', disconnect4());
 app.use('/jeux', games());
+app.use('/memory', (req, res) => {res.sendFile(path.join(process.cwd(), '/interface/memory/memory.html'));});
 app.use('/a-propos', (req, res) => {res.sendFile(path.join(process.cwd(), '/interface/about-us/about-us.html'));});
 app.use('/mentions-legales', (req, res) => {res.sendFile(path.join(process.cwd(), '/interface/legal-notice/legal-notice.html'));});
 app.use('/credits', (req, res) => {res.sendFile(path.join(process.cwd(), '/interface/credits/credits.html'));});

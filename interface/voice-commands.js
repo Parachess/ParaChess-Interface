@@ -1,3 +1,8 @@
+import { getPrefs, setPref } from './cookies.js'
+
+const prefs = getPrefs();
+const micWasOff = prefs.mic === 'off';
+
 /*******************************************************************************/
 /** Détermine sur quelle page on est pour savoir quel bloc utiliser plus bas. **/
 /*******************************************************************************/
@@ -39,7 +44,7 @@ function goBackForward(command) {
     function dest() {
         return {
             credits: page === 'credits' ? null : '/credits',
-            about: page === 'a-propos' ? null : '/a-propos',
+            about: page === 'about-us' ? null : '/a-propos',
             legal: page === 'mentions-legales' ? null : '/mentions-legales',
             aide: page === 'help' ? null : '/aide',
             parachess: '/jeux/?g=parachess',
@@ -88,6 +93,7 @@ function goBackForward(command) {
         const button = document.getElementById('toggle-vocal-button');
         if (vocalMode) {
             vocalMode = false;
+            setPref('mic', 'off');
             if (button) button.classList.remove('vocal-active');
             document.body.classList.remove('vocal-active');
             if (image) {
@@ -96,6 +102,7 @@ function goBackForward(command) {
             }
         } else {
             vocalMode = true;
+            setPref('mic', 'on');
             if (image) {
                 image.src = '/public/assets/mic-on.svg';
                 image.alt = '🎙️';
@@ -134,7 +141,7 @@ function goBackForward(command) {
         }
     }
  
-    startVoiceMenu();
+    if (micWasOff) toggleVocalMode(); else startVoiceMenu();
 })();
 
 /*******************/
@@ -142,9 +149,9 @@ function goBackForward(command) {
 /*******************/
 (function gamesBlock() {
     if (VOICE_PAGE !== 'games') return;
- 
+
     const game = new URLSearchParams(location.search).get('g');
- 
+
     function dest() {
         return {
             regles: game ? `/regles/?g=${game}&from=${encodeURIComponent(location.pathname + location.search)}` : null,
@@ -152,9 +159,9 @@ function goBackForward(command) {
             disconnect4: game === 'disconnect4' ? null : '/jeux/?g=disconnect4'
         };
     }
- 
+
     function go(url) { if (url) window.open(url, '_self'); }
- 
+
     function setFacialDetection(active) {
         if (active && typeof window.activateFacialDetection === 'function') {
             window.activateFacialDetection();
@@ -162,10 +169,10 @@ function goBackForward(command) {
             window.deactivateFacialDetection();
         }
     }
- 
+
     let vocalMode = true;
-    let vocalStream = null;
- 
+    let recStarted = false;
+
     window.socket = window.socket || io();
     window.socket.on('voice-command', command => {
         if (command === 'micro-on') { if (!vocalMode) toggleVocalMode(); return; }
@@ -208,35 +215,31 @@ function goBackForward(command) {
             }
         }
     });
- 
+
     function toggleVocalMode() {
         const image = document.getElementById('toggle-vocal-button-image');
         const button = document.getElementById('toggle-vocal-button');
         if (vocalMode) {
             vocalMode = false;
+            setPref('mic', 'off');
             if (button) button.classList.remove('vocal-active');
             document.body.classList.remove('vocal-active');
-            if (image) {
-                image.src = '/public/assets/mic-off.svg';
-                image.alt = '🔇';
-            }
+            if (image) { image.src = '/public/assets/mic-off.svg'; image.alt = '🔇'; }
         } else {
             vocalMode = true;
-            if (image) {
-                image.src = '/public/assets/mic-on.svg';
-                image.alt = '🎙️';
-            }
+            setPref('mic', 'on');
+            if (image) { image.src = '/public/assets/mic-on.svg'; image.alt = '🎙️'; }
             if (button) button.classList.add('vocal-active');
             document.body.classList.add('vocal-active');
-            if (!vocalStream) startVoiceMenu();
+            if (!recStarted) startRec();
         }
     }
-    window.toggleVocalMode = window.toggleVocalMode || toggleVocalMode;
- 
-    async function startVoiceMenu() {
+    window.toggleVocalMode = toggleVocalMode;
+
+    async function startRec() {
+        recStarted = true;
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            vocalStream = stream;
             document.body.classList.add('vocal-active');
             const audioCtx = new AudioContext({ sampleRate: 16000 });
             const source = audioCtx.createMediaStreamSource(stream);
@@ -253,14 +256,14 @@ function goBackForward(command) {
                 window.socket.emit('audio', pcm16.buffer);
             };
         } catch (e) {
-            console.warn("Micro indisponible pour la commande vocale du menu.");
+            console.warn("Micro indisponible pour la commande vocale.");
             vocalMode = false;
-            document.getElementById("toggle-vocal-button")?.classList.add("hidden");
+            document.getElementById('toggle-vocal-button')?.classList.add('hidden');
             document.body.classList.remove('vocal-active');
         }
     }
- 
-    startVoiceMenu();
+
+    if (micWasOff) toggleVocalMode(); else startRec();
 })();
 
 /******************************/
@@ -330,7 +333,7 @@ function goBackForward(command) {
     window.handleVoiceCommand = handleVoiceCommand;
 
     document.addEventListener("DOMContentLoaded", () => {
-        startRec();
+        if (micWasOff) toggleVocalMode(); else startRec();
     });
 
     /**
@@ -340,12 +343,14 @@ function goBackForward(command) {
         const image = document.getElementById('toggle-vocal-button-image');
         if (vocalMode) {
             vocalMode = false;
+            setPref('mic', 'off');
             document.getElementById("toggle-vocal-button").classList.remove("vocal-active");
             document.body.classList.remove("vocal-active");
             image.src = "/public/assets/mic-off.svg";
             image.alt = "🔇";
         } else {
             vocalMode = true;
+            setPref('mic', 'on');
             image.src = "/public/assets/mic-on.svg";
             document.getElementById("toggle-vocal-button").classList.add("vocal-active");
             document.body.classList.add("vocal-active");
@@ -454,17 +459,20 @@ function goBackForward(command) {
 
     document.addEventListener("DOMContentLoaded", (e) => {
         startRec();
+        if (micWasOff) toggleVocalMode();
     });
 
     function toggleVocalMode() {
         const image = document.getElementById('toggle-vocal-button-image');
         if (vocalMode) {
             vocalMode = false;
+            setPref('mic', 'off');
             document.getElementById("toggle-vocal-button").classList.remove("vocal-active");
             image.src = "/public/assets/mic-off.svg";
             image.alt = "🔇";
         } else {
             vocalMode = true;
+            setPref('mic', 'on');
             image.src = "/public/assets/mic-on.svg";
             document.getElementById("toggle-vocal-button").classList.add("vocal-active");
             image.alt = "🎙️";
@@ -549,7 +557,9 @@ function goBackForward(command) {
     }
     window.handleVoiceCommand = handleVoiceCommand;
 
-    startRec();
+    document.addEventListener("DOMContentLoaded", () => {
+        if (micWasOff) toggleVocalMode(); else startRec();
+    });
 
     /**
      * Activate / Desactivate microphone
@@ -558,12 +568,14 @@ function goBackForward(command) {
         const image = document.getElementById('toggle-vocal-button-image');
         if (vocalMode) {
             vocalMode = false;
+            setPref('mic', 'off');
             document.getElementById("toggle-vocal-button").classList.remove("vocal-active");
             document.body.classList.remove("vocal-active");
             image.src = "/public/assets/mic-off.svg";
             image.alt = "🔇";
         } else {
             vocalMode = true;
+            setPref('mic', 'on');
             image.src = "/public/assets/mic-on.svg";
             document.getElementById("toggle-vocal-button").classList.add("vocal-active");
             document.body.classList.add("vocal-active");
@@ -624,7 +636,7 @@ function goBackForward(command) {
                 window.open('/credits', '_self');
                 break;
             case 'aide':
-                window.open('aide', '_self');
+                window.open('/aide', '_self');
                 break;
             case 'regles':
                 window.open('/regles/?g=disconnect4&from=' + encodeURIComponent(window.location.pathname + window.location.search), '_self');
@@ -659,17 +671,23 @@ function goBackForward(command) {
         const image = document.getElementById('toggle-vocal-button-image');
         if (vocalMode) {
             vocalMode = false;
+            setPref('mic', 'off');
             document.getElementById("toggle-vocal-button").classList.remove("vocal-active");
             image.src = "/public/assets/mic-off.svg";
             image.alt = "🔇";
         } else {
             vocalMode = true;
+            setPref('mic', 'on');
             image.src = "/public/assets/mic-on.svg";
             document.getElementById("toggle-vocal-button").classList.add("vocal-active");
             image.alt = "🎙️";
         }
     }
     window.toggleVocalMode = toggleVocalMode;
+    
+    document.addEventListener("DOMContentLoaded", () => {
+        if (micWasOff) toggleVocalMode();
+    });
 
     (async function startRec() {
         try {

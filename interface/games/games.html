@@ -113,29 +113,50 @@
         </div>
         <div id="content">
             <div id="header">
-                <a href="/" id="return" aria-label="Retourner au menu">
-                    <img src="/public/assets/return.svg" alt="return" />
-                    <div class="voice-command-hint-button">
-                        <img src="/public/assets/parler_blanc.png" alt="Parler">
-                        <span>"retour"</span>
-                    </div>
-                </a>
-                <a href="/">
-                    <img id="logo" src="/public/assets/paragames.svg" alt="Logo ParaGames" />
-                </a>
-                <button id="toggle-facial-button" class="facial-active" aria-label="Activer/Désactiver le suivi du visage" onclick="displayFacialDetectionPopup(event);">
-                    <img id="toggle-face-button-image" src="/public/assets/eye-open.svg" alt="🔴" />
-                </button>
-                <button id="toggle-vocal-button" class="vocal-active" aria-label="Activer/Désactiver la commande vocale" onclick="toggleVocalMode(event);">
-                    <img id="toggle-vocal-button-image" src="/public/assets/mic-on.svg" alt="🎙️" />
-                </button>
-                <a href="/rules/" id="rules-button" aria-label="Voir les règles du jeu">
+              <a href="/" id="return" aria-label="Retourner au menu"
+                ><img src="/public/assets/return.svg" alt="return" />
+                <div class="voice-command-hint-button">
+                  <img src="/public/assets/parler_blanc.png" alt="Parler" />
+                  <span>"retour"</span>
+                </div>
+              </a>
+              <a href="/"
+                ><img
+                  id="logo"
+                  src="/public/assets/paragames.svg"
+                  alt="Logo ParaGames"
+              /></a>
+              <button
+                id="toggle-facial-button"
+                class="facial-active"
+                aria-label="Activer/Désactiver le suivi du visage"
+                onclick="displayFacialDetectionPopup(event)"
+              >
+                <img
+                  id="toggle-face-button-image"
+                  src="/public/assets/eye-open.svg"
+                  alt="🔴"
+                />
+              </button>
+              <button
+                id="toggle-vocal-button"
+                class="vocal-active"
+                aria-label="Activer/Désactiver la commande vocale"
+                onclick="toggleVocalMode(event)"
+              >
+                <img
+                  id="toggle-vocal-button-image"
+                  src="/public/assets/mic-on.svg"
+                  alt="🎙️"
+                />
+              </button>
+              <a href="/regles/" id="rules-button" aria-label="Voir les règles du jeu">
                     <img id="rules-image" src="/public/assets/rules.png" alt="Règles" />
                     <div class="voice-command-hint-button">
                         <img src="/public/assets/parler_blanc.png" alt="Parler">
                         <span>"règles"</span>
                     </div>
-                 </a>
+                </a>
             </div>
             <img class="background" src="/public/assets/background.svg" alt="" />
             
@@ -201,6 +222,6 @@
         <video id="webcam" autoplay playsinline></video>
         <script src="/public/games/games.js" type="module"></script>
         <script src="/public/head-tracking.js" type="module"></script>
-        <script src="/public/voice-commands.js"></script>
+        <script src="/public/voice-commands.js" type="module"></script>
     </body>
 </html>
