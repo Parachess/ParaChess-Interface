@@ -152,6 +152,46 @@
                 focusPremierBouton.focus();
             }
         });
+        const keyPressed = {};
+        let i = 0;
+        window.addEventListener('keydown', e => {
+                keyPressed[e.key] = true;
+                if (keyPressed['Control'] && keyPressed['Alt']) {
+                    if (e.key === 'c') {
+                        if (i === 0){
+                            i = 1;
+                            activateFacialDetection();
+                        }
+                        else{
+                            i = 0;
+                            deactivateFacialDetection();
+                        }
+                    } 
+                    else if (e.key === 'h') {
+                        window.open(window.location.origin, '_self'); // Aller au Menu
+                    } 
+                    else if (e.key === 'm') {
+                        window.toggleVocalMode?.(e);
+                    } 
+                    else if (e.key === 'k') {
+                    const rulesButton = document.getElementById('rules-button');
+                    window.location.href = rulesButton.href;
+                    }
+                    else if (e.key === 'z') {
+                        undo();
+                    }
+                    else if (e.key === 'r') {
+                        resetGame();
+                    }
+                    else if (e.key === 'q') {
+                        validateResign(true);
+                        window.open(window.location.origin, '_self'); 
+                    }
+                }})
+        window.addEventListener('keyup', e => {
+                delete keyPressed[e.key];
+            });  
+
     </script>
 </body>
 

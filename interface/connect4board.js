@@ -5,6 +5,19 @@ let positionsIndex = 0;
 let positions = [Array(6).fill(null).map(() => Array(7).fill(null))];
 let color = 'blue';
 let legalColumns = [1, 2, 3, 4, 5, 6, 7];
+let selectedColumn = 1;
+
+function selectColumn(column) {
+    const button = document.getElementById('btn_' + column);
+    if (!button || button.disabled) return;
+
+    document.querySelectorAll('#buttons-table button.selected').forEach(selected => {
+        selected.classList.remove('selected');
+    });
+    button.classList.add('selected');
+    selectedColumn = column;
+    button.focus();
+}
 
 function getBaliseCaseLibre(colonneChoisie, ligneChoisie) {
     return document.getElementById('ligne_' + ligneChoisie + '_col_' + colonneChoisie);
@@ -37,6 +50,7 @@ function createButtonGrid() {
         td.appendChild(btn);
         tr.appendChild(td);
     }
+    selectColumn(selectedColumn);
 }
 
 function createBoardGrid() {
@@ -86,15 +100,9 @@ window.addEventListener('keydown', e => {
     if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
         e.preventDefault();
         e.stopPropagation();
-        const actuelBoutonFocus = document.activeElement;
-        if (e.key === "ArrowLeft") {
-            const nouveauBoutonFocus = document.getElementById("btn_" + (parseInt(actuelBoutonFocus.innerText) - 1));
-            if (nouveauBoutonFocus) nouveauBoutonFocus.focus();
-        }
-        else if (e.key === "ArrowRight") {
-            const nouveauBoutonFocus = document.getElementById("btn_" + (parseInt(actuelBoutonFocus.innerText) + 1));
-            if (nouveauBoutonFocus) nouveauBoutonFocus.focus();
-        }
+        const direction = e.key === 'ArrowLeft' ? -1 : 1;
+        const nextColumn = selectedColumn + direction;
+        selectColumn(nextColumn);
     }
 });
 
@@ -110,6 +118,7 @@ zoneBoutons.addEventListener('click', e => {
     if (elementClique.tagName !== 'BUTTON') return;
 
     let colonneChoisie = parseInt(elementClique.textContent, 10);
+    selectColumn(colonneChoisie);
     pushPawn(colonneChoisie);
     displaySideColor(color);
 });

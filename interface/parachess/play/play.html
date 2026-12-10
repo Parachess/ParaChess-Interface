@@ -16,6 +16,55 @@
     <script src="https://cdn.jsdelivr.net/npm/fireworks-js@2.x/dist/index.umd.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@hiseb/confetti@2.2.0/dist/confetti.min.js"></script>
 </head>
+<script>
+    const keyPressed = {};
+        let i = 0;
+        window.addEventListener('keydown', e => {
+                keyPressed[e.key] = true;
+                if (keyPressed['Control'] && keyPressed['Alt']) {
+                    if (e.key === 'c') {
+                        if (i === 0){
+                            i = 1;
+                            activateFacialDetection();
+                        }
+                        else{
+                            i = 0;
+                            deactivateFacialDetection();
+                        }
+                    } 
+                    else if (e.key === 'h') {
+                        window.open(window.location.origin, '_self'); // Aller au Menu
+                    } 
+                    else if (e.key === 'm') {
+                        window.toggleVocalMode?.(e);
+                    } 
+                    else if (e.key.toLowerCase() === 'v') {
+                        e.preventDefault();
+                        const coordinatesToggle = document.getElementById('showCoordinates');
+                        if (coordinatesToggle) {
+                            coordinatesToggle.checked = !coordinatesToggle.checked;
+                            coordinatesToggle.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
+                    }
+                    else if (e.key === 'k') {
+                    const rulesButton = document.getElementById('rules-button');
+                    window.location.href = rulesButton.href;
+                    }
+                    else if (e.key === 'z') {
+                        undo();
+                    }
+                    else if (e.key === 'r') {
+                        resetGame();
+                    }
+                    else if (e.key === 'q') {
+                        validateResign(true);
+                        window.open(window.location.origin, '_self'); 
+                    }
+                }})
+        window.addEventListener('keyup', e => {
+                delete keyPressed[e.key];
+            });  
+</script>
 <body>
     <audio src="/public/assets/yaketysax.mp3" id="cheeringSong" style="display: none;"></audio>
     <div id="fireworks"></div>

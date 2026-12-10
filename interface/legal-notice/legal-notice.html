@@ -28,10 +28,14 @@
                         deactivateFacialDetection();
                     }
                 } 
-                else if (e.key === 'r') {
-                    window.open(window.location.origin, '_self');
+                else if (e.key === 'h') {
+                    window.open(window.location.origin, '_self'); // Aller au Menu
+                } 
+                else if (e.key == 'm') {
+                    window.toggleVocalMode?.(e);
                 } 
             }
+
         });
 
         window.addEventListener('keyup', e => {

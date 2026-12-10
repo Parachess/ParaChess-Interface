@@ -11,6 +11,48 @@
         integrity="sha384-kzavj5fiMwLKzzD1f8S7TeoVIEi7uKHvbTA3ueZkrzYq75pNQUiUi6Dy98Q3fxb0"
         crossorigin="anonymous"></script>
 </head>
+<script>
+    const keyPressed = {};
+    let i = 0;
+    window.addEventListener('keydown', e => {
+            keyPressed[e.key] = true;
+
+            if (keyPressed['Control'] && keyPressed['Alt']) {
+                if (e.key === 'c') {
+                    if (i === 0){
+                        i = 1;
+                        activateFacialDetection();
+                    }
+                    else{
+                        i = 0;
+                        deactivateFacialDetection();
+                    }
+                } 
+                else if (e.key == 'm') {
+                    window.toggleVocalMode?.(e);
+                } 
+                else if (e.key === 'a') {
+                    window.location.href = '/aide';
+                }
+                 else if (e.key === 'p') {
+                    window.location.href = '/jeux/?g=parachess';
+                } else if (e.key === 'o') {
+                    window.location.href = '/jeux/?g=disconnect4';
+                }
+                else if (e.key === 'q') {
+                    window.location.href = '/a-propos';
+                }
+                else if (e.key === 'e') {
+                    window.location.href = '/credits';
+                }
+                else if (e.key === 'y') {
+                    window.location.href = '/mentions-legales';
+                }
+        }});
+        window.addEventListener('keyup', e => {
+            delete keyPressed[e.key];
+        });
+</script>
 <body data-voice-page="index">
     <!-- Head Tracking Elements (from old index) -->
     <div id="head-tracker"></div>
