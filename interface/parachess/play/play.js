@@ -24,7 +24,7 @@ function connection() {
 
     socket?.on('access', result => displayAttemptResult(result));
 
-    socket?.on('voice-command', handleVoiceCommand);
+    socket?.on('voice-command', cmd => window.handleVoiceCommand?.(cmd));
 
     socket?.on('resetBoard', () => window.victoryDisplayed = false);
 
@@ -174,7 +174,7 @@ function hideAll() {
 
 function watch() {
     const search = new URLSearchParams(window.location.search);
-    window.open('/regarder/?g=' + search.get('g'), '_self');
+    window.open('/parachess/regarder/?g=' + search.get('g'), '_self');
 }
 
 function undo() {

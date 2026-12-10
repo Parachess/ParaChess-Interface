@@ -67,12 +67,18 @@ function restart(nsp, id) {
  */
 function move(nsp, socket, id, ip, move) {
     const legal = parachessGames[id].play(ip, move.from, move.to, move.promotion ?? "none");
-    if (legal) {
+    if(legal) {
         parachessGames[id].displayBoard();
         const roomIdentifier = 'game:' + id;
         nsp.to(roomIdentifier).emit('legalMoves', parachessGames[id].getAllLegalMoves());
         nsp.to(roomIdentifier).emit('boardStates', parachessGames[id].getPositions());
         nsp.to(roomIdentifier).emit('state', parachessGames[id].getState());
+        
+        if(legal.storageSpot) {
+            nsp.to(roomIdentifier).emit('move', move.to, legal.storageSpot);
+        }
+
+        nsp.to(roomIdentifier).emit('move', move.from, move.to, move.promotion); // NE PAS SUPPRIMER : NÉCESSAIRE POUR L'ÉCHIQUIER PHYSIQUE
     } else {
         socket.emit('boardStates', parachessGames[id].getPositions());
         socket.emit('state', parachessGames[id].getState());
@@ -96,7 +102,14 @@ function undo(nsp, id, ip) {
     }
 }
 
-function handleTextCommand(nsp, text, address) {
+function undoOnce(nsp, id, game, ip) {
+    if (game.gameOver || !game.history.length || game.history.length === game.undoneAt) return;
+    const before = game.history.length;
+    undo(nsp, id, ip);
+    if (game.history.length < before) game.undoneAt = game.history.length;
+}
+
+function handleTextCommand(nsp, socket, text, address) {
     const ip = extractIP(address);
 
     if (!lastParachessUserGamesId[ip]) return;
@@ -108,6 +121,12 @@ function handleTextCommand(nsp, text, address) {
     const lowerCaseText = text.toLowerCase();
 
     const menuCommand = detectMenuCommand(lowerCaseText);
+
+    if (menuCommand === 'coup-precedent') {
+        undoOnce(nsp, id, game, ip);
+        return;
+    }
+
     if (menuCommand) {
         nsp.to('game:' + id).emit('voice-command', menuCommand);
         return;
@@ -194,7 +213,7 @@ export default function parachessNamespace(io) {
             if (!parachessGames[id].isPlayer(ip))
                 return;
             parachessGames[id].clear();
-            parachessGames[id] = new Chess(createSendEval(nsp, id), fen);
+            parachessGames[id] = new Chess(createSendEval(nsp, id), fen, parachessGames[id].players);
             console.log('[!] Forcing \"' + id + "\" to position : \"" + fen + "\"");
             nsp.to(roomIdentifier).emit('boardStates', parachessGames[id].getPositions());
             nsp.to(roomIdentifier).emit('state', parachessGames[id].getState());
@@ -224,7 +243,7 @@ export default function parachessNamespace(io) {
             if (recChess.acceptWaveform(uint8)) {
                 const result = recChess.result();
                 if (result?.text) {
-                    handleTextCommand(nsp, transform(result.text, grammarChess), ip);
+                    handleTextCommand(nsp, socket, transform(result.text, grammarChess), ip);
                 }
             }
         });

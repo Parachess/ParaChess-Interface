@@ -24,7 +24,6 @@ function restart(nsp, id) {
     disconnect4Games[id] = new Connect4(disconnect4Games[id].getSwappedTeams());
     const roomIdentifier = 'game:' + id;
     nsp.to(roomIdentifier).emit('boardStates', disconnect4Games[id].getPositions());
-    nsp.to(roomIdentifier).emit('legalColumns', disconnect4Games[id].getLegalColumns());
     nsp.to(roomIdentifier).emit('state', disconnect4Games[id].getState());
     nsp.to(roomIdentifier).emit('resetBoard');
     const room = nsp.adapter.rooms.get('game:' + id);
@@ -52,9 +51,7 @@ function move(nsp, socket, id, ip, move) {
     const legal = disconnect4Games[id].play(ip, Number(move?.column ?? -1));
     if (legal) {
         disconnect4Games[id].displayBoard();
-        const moves = disconnect4Games[id].getLegalColumns();
         const roomIdentifier = 'game:' + id;
-        nsp.to(roomIdentifier).emit('legalColumns', moves);
         nsp.to(roomIdentifier).emit('boardStates', disconnect4Games[id].getPositions());
         nsp.to(roomIdentifier).emit('state', disconnect4Games[id].getState());
     } else {
@@ -75,12 +72,18 @@ function undo(nsp, id, ip) {
         disconnect4Games[id].displayBoard();
         const roomIdentifier = 'game:' + id;
         nsp.to(roomIdentifier).emit('boardStates', disconnect4Games[id].getPositions());
-        nsp.to(roomIdentifier).emit('legalColumns', disconnect4Games[id].getLegalColumns());
         nsp.to(roomIdentifier).emit('state', disconnect4Games[id].getState());
     }
 }
 
-function handleTextCommand(nsp, text, address) {
+function undoOnce(nsp, id, game, ip) {
+    if (game.gameOver || !game.history.length || game.history.length === game.undoneAt) return;
+    const before = game.history.length;
+    undo(nsp, id, ip);
+    if (game.history.length < before) game.undoneAt = game.history.length;
+}
+
+function handleTextCommand(nsp, socket, text, address) {
     const ip = extractIP(address);
     if (!lastDisconnect4UserGamesId[ip]) return;
     const id = lastDisconnect4UserGamesId[ip];
@@ -91,6 +94,12 @@ function handleTextCommand(nsp, text, address) {
     const lowerCaseText = text.toLowerCase();
 
     const menuCommand = detectMenuCommand(lowerCaseText);
+
+    if (menuCommand === 'coup-precedent') {
+        undoOnce(nsp, id, game, ip);
+        return;
+    }
+
     if (menuCommand) {
         nsp.to('game:' + id).emit('voice-command', menuCommand);
         return;
@@ -134,7 +143,6 @@ export default function disconnect4Namespace(io) {
 
         socket.join(roomIdentifier);
         socket.emit('boardStates', disconnect4Games[id].getPositions());
-        socket.emit('legalColumns', disconnect4Games[id].getLegalColumns());
         socket.emit('state', disconnect4Games[id].getState());
 
         socket.on('move', (column) => {
@@ -177,7 +185,7 @@ export default function disconnect4Namespace(io) {
             if (recPuissance4.acceptWaveform(uint8)) {
                 const result = recPuissance4.result();
                 if (result?.text) {
-                    handleTextCommand(nsp, transform(result.text, grammarPuissance4), ip);
+                    handleTextCommand(nsp, socket, transform(result.text, grammarPuissance4), ip);
                 }
             }
         });
